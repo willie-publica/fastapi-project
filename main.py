@@ -57,8 +57,10 @@ def root():
 
 
 @app.get("/items", response_model=list[ItemResponse])
-def list_items(db: Session = Depends(get_db)):
-    return db.query(models.Item).all()
+def list_items(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
+    if limit > 100:
+        raise HTTPException(status_code=400, detail="Limit cannot exceed 100")
+    return db.query(models.Item).offset(skip).limit(limit).all()
 
 
 @app.get("/items/{item_id}", response_model=ItemResponse)
